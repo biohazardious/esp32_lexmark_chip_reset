@@ -1,4 +1,22 @@
 {
+  "$schema": "https://context7.com/schema/context7.json",
   "url": "https://context7.com/biohazardious/esp32_lexmark_chip_reset",
-  "public_key": "pk_ZAHyuIERBNz2PpjGjmTGF"
+  "public_key": "pk_ZAHyuIERBNz2PpjGjmTGF",
+  "projectTitle": "ESP32 Lexmark Toner Chip Resetter",
+  "description": "PlatformIO firmware for ESP32 boards (LOLIN S2 Mini by default, classic ESP32 too) that resets the page counter and toner level of TI046B1 toner chips in Lexmark CX310/CX410/CX510 cartridges over 10-bit I2C. One button, a WS2812B status LED, automatic flash backups before each reset, and serial commands to dump, restore and rebuild chips.",
+  "excludeFolders": [
+    ".vscode",
+    "include",
+    "lib",
+    "test"
+  ],
+  "rules": [
+    "Reset a cartridge before the printer reports it empty (around 1-5% left). A chip the printer has marked End of Life cannot be reset; the firmware refuses it.",
+    "After a reset, insert another cartridge of the same color first, then the reset one. Otherwise the printer writes its remembered counters back or marks the chip defective.",
+    "Cartridge I2C addresses are 1 black, 2 cyan, 3 magenta, 4 yellow; serial commands take this address as <addr>.",
+    "Pins come from build_flags in platformio.ini (BUTTON_PIN, BUTTON_ACTIVE_LEVEL, LED_PIN, I2C_SDA_PIN, I2C_SCL_PIN); change them there, not in main.cpp.",
+    "SDA and SCL each need a 10k pull-up to 3.3V. On classic ESP32 do not add an external pull-up to GPIO 12 (strapping pin).",
+    "The serial port runs at 115200 baud, newline terminated, all values hex. d, f, r and b are read-only; w and restore write to the chip.",
+    "To recover a chip the printer marked defective, run b to find its backup and restore <addr>; without a backup, rebuild the blocks from a healthy chip of the same part number."
+  ]
 }

@@ -53,13 +53,59 @@ It may also be compatible with other Lexmark, Dell, and Konica Minolta printers 
 
 On classic ESP32 boards GPIO 12 is a strapping pin (flash voltage select): do **not** add an external pull-up to it, or modules with 3.3V flash (e.g. ESP32-WROOM-32) will fail to boot.
 
-Pins are set per board with `build_flags` in `platformio.ini`, so a different wiring only needs a change there.
+Pins are set per board with `build_flags` in `platformio.ini`, so a different wiring only needs a change there:
+
+```ini
+; platformio.ini -- LOLIN S2 Mini (default)
+[env:lolin_s2_mini]
+board = lolin_s2_mini
+build_flags =
+    -DBUTTON_PIN=9
+    -DBUTTON_ACTIVE_LEVEL=HIGH
+    -DLED_PIN=11
+    -DI2C_SDA_PIN=33
+    -DI2C_SCL_PIN=35
+
+; Classic ESP32 boards (ESP-WROVER-KIT, ESP32-WROOM-32)
+[env:esp-wrover-kit]
+board = esp-wrover-kit
+build_flags =
+    -DBUTTON_PIN=12
+    -DBUTTON_ACTIVE_LEVEL=LOW
+    -DLED_PIN=13
+    -DI2C_SDA_PIN=21
+    -DI2C_SCL_PIN=22
+```
 
 ## Chip Pinout
 
 ![Chip Pinout](img/chip_pinout.png)
 
-For SDA and SCL, a 10k pull-up resistor is used.
+The chip has four contacts. Seen as in the picture, component side up with the contacts at the bottom, from left to right:
+
+```text
+TI046B1 toner chip              LOLIN S2 Mini     Classic ESP32
+------------------              -------------     -------------
+contact 1  GND  --------------  GND               GND
+contact 2  SCL  ----+---------  GPIO 35           GPIO 22
+contact 3  3V3  ----|---+-----  3V3               3V3
+contact 4  SDA  ----|---|--+--  GPIO 33           GPIO 21
+                    |   |  |
+                  [10k] | [10k]   pull-ups from SCL and SDA to 3V3
+                    |   |  |
+                    +---+--+
+```
+
+For SDA and SCL, a 10k pull-up resistor to 3.3V is used. The drawing comes from the original Arduino Mega build (pins 20 and 21) and shows 18k.
+
+Each cartridge color answers on its own 10-bit I2C address, which is also the `<addr>` the serial commands take:
+
+| Color   | I2C address |
+| ------- | ----------- |
+| Black   | `1`         |
+| Cyan    | `2`         |
+| Magenta | `3`         |
+| Yellow  | `4`         |
 
 ## How to Use
 
